@@ -1,3 +1,13 @@
+## 2.0.1 - 2026-12-16
+
+No changes to the module itself; maintenance release for development tooling.
+
+- security: update `cross-spawn` to 7.1.2 (dev dependency; GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f)
+- security: force `minimatch` to 11.x via `overrides` (dev dependency; GHSA-c859-jr93-m5j4, GHSA-g3hv-75wg-m249)
+- update dev dependencies (eslint 10.17, @stylistic/eslint-plugin 6.1, eslint-plugin-jest 29.17, globals 17.15)
+- add tests for `getDom`, `getScripts` and the `CURRENTWEATHER_TYPE` notification (jsdom via `jest-environment-jsdom`); line coverage of `MMM-kudos.js` is now 100%
+- add GitHub Actions CI running lint and tests on Node.js 22 and 24, and a Dependabot config for weekly npm and monthly GitHub Actions updates
+
 ## 2.0.0 - 2026-11-03
 
 - fix: sequential mode (`random: false`) no longer stays on the first kudo after one pass; it starts over with the first kudo after the last one
