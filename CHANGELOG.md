@@ -1,4 +1,4 @@
-## Unreleased
+## 2.1.0 - 2026-12-21
 
 - change: failed `remoteFile` loads (e.g. invalid JSON) are now also logged in the MagicMirror² server log (e.g. `pm2 logs`), not only in the browser console; restart MagicMirror² after the update to load the new `node_helper.js`
 
