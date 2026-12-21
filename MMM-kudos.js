@@ -308,7 +308,8 @@ Module.register("MMM-kudos", {
    * Load and parse the kudos file given by `remoteFile` (local path or URL).
    * Never throws: any failure (network error, no response within
    * `remoteFileTimeout`, HTTP error status, invalid
-   * JSON, JSON that is not an object) is logged and reported as `null`.
+   * JSON, JSON that is not an object) is logged, in the browser console and
+   * (via node_helper.js) in the server log, and reported as `null`.
    * @returns {Promise<object|null>} the parsed kudos object, or null on failure
    */
   loadKudoFile: async function () {
@@ -338,7 +339,11 @@ Module.register("MMM-kudos", {
         // The message of a TypeError from fetch may contain the full URL.
         reason = "request failed (network error or invalid URL)";
       }
-      Log.error(`${this.name}: failed to load remoteFile "${this.urlForLog(url)}": ${reason}`);
+      const message = `failed to load remoteFile "${this.urlForLog(url)}": ${reason}`;
+      Log.error(`${this.name}: ${message}`);
+      // Log.error only reaches the browser console; node_helper.js writes the
+      // message to the server log as well.
+      this.sendSocketNotification("KUDOS_LOAD_FAILED", message);
       return null;
     }
   },

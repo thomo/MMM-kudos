@@ -47,6 +47,7 @@ describe("MMM-kudos", () => {
     instance.name = "MMM-kudos";
     instance.file = jest.fn(file => `modules/MMM-kudos/${file}`);
     instance.updateDom = jest.fn();
+    instance.sendSocketNotification = jest.fn();
     instance.config = JSON.parse(JSON.stringify(moduleInstance.defaults));
     instance.config.hourmap = {
       5: ["first morning kudo"],
@@ -316,6 +317,8 @@ describe("MMM-kudos", () => {
 
       expect(Log.error).toHaveBeenCalledTimes(1);
       expect(Log.error).not.toHaveBeenCalledWith(expect.stringMatching(/secret|token/));
+      expect(instance.sendSocketNotification).toHaveBeenCalledTimes(1);
+      expect(instance.sendSocketNotification.mock.calls[0][1]).not.toMatch(/secret|token/);
     });
 
     test("loadKudoFile - returns null and logs when fetch rejects", async () => {
@@ -354,6 +357,28 @@ describe("MMM-kudos", () => {
 
       await expect(instance.loadKudoFile()).resolves.toBeNull();
       expect(Log.error).toHaveBeenCalledTimes(1);
+    });
+
+    test("loadKudoFile - reports a trailing comma to the node helper", async () => {
+      instance.config.remoteFile = "kudos.json";
+      global.fetch.mockResolvedValue(mockResponse("{ \"anytime\": [\"kudo\",] }"));
+
+      await instance.loadKudoFile();
+
+      expect(instance.sendSocketNotification).toHaveBeenCalledTimes(1);
+      expect(instance.sendSocketNotification).toHaveBeenCalledWith(
+        "KUDOS_LOAD_FAILED",
+        expect.stringMatching(/^failed to load remoteFile "modules\/MMM-kudos\/kudos\.json": .*JSON/)
+      );
+    });
+
+    test("loadKudoFile - reports nothing to the node helper on success", async () => {
+      instance.config.remoteFile = "kudos.json";
+      global.fetch.mockResolvedValue(mockResponse("{ \"anytime\": [\"kudo\"] }"));
+
+      await instance.loadKudoFile();
+
+      expect(instance.sendSocketNotification).not.toHaveBeenCalled();
     });
 
     test("loadKudoFile - returns null and logs when JSON is not an object", async () => {
